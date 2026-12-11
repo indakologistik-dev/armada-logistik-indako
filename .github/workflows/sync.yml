@@ -1,0 +1,42 @@
+name: Sinkron GoLacak ke Supabase
+
+# Dipicu dari luar oleh cron-job.org (workflow_dispatch), bukan oleh jadwal GitHub,
+# karena jadwal bawaan GitHub sering terlambat.
+on:
+  workflow_dispatch:
+    inputs:
+      backfill_hari:
+        description: "Isi data mundur N hari (0 = run biasa, maks 30)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: sinkron-golacak
+  cancel-in-progress: false   # run baru menunggu run yang sedang jalan, tidak membatalkannya
+
+permissions:
+  contents: read
+
+jobs:
+  sinkron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45   # backfill 30 hari bisa makan 15-20 menit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Jalankan sinkronisasi
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          APP_ID: ${{ secrets.APP_ID }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEOCODE_EMAIL: ${{ secrets.GEOCODE_EMAIL }}
+          BACKFILL_HARI: ${{ inputs.backfill_hari }}
+        run: python -m pipeline.sync --backfill-hari "${BACKFILL_HARI:-0}"
