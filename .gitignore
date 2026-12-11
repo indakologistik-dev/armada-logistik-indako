@@ -1,0 +1,11 @@
+# Rahasia dan data. Repo ini PUBLIK: jangan pernah commit file berikut.
+.env
+*.env
+hasil/
+uji_api/
+*.xlsx
+*.csv
+!master_lokasi/template_master_lokasi.csv
+__pycache__/
+*.pyc
+.venv/
